@@ -110,6 +110,7 @@ jobs:
         with:
           name: envsafe-${{ matrix.triplet }}
           path: dist/*
+          retention-days: 1
 
   publish:
     needs: build
