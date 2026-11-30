@@ -66,8 +66,11 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           v="${GITHUB_REF_NAME#v}"
+          git clone --depth 1 https://github.com/dev-centr/ibex-install-builder.git /tmp/ibex
+          (cd /tmp/ibex && dub build -c osh-shim --build=release --compiler=ldc2)
+          cp /tmp/ibex/osh-shim.exe bin/osh-shim.exe
           dotnet tool install --global wix --version 5.0.2
-          wix build installer/envsafe.wxs -arch x64 -d "Version=$v" -d "ExePath=bin/envsafe.exe" -o "dist/envsafe-$v-${{ matrix.triplet }}.msi"
+          wix build installer/envsafe.wxs -arch x64 -d "Version=$v" -d "ExePath=bin/envsafe.exe" -d "OshShimPath=bin/osh-shim.exe" -o "dist/envsafe-$v-${{ matrix.triplet }}.msi"
           rm -f dist/*.wixpdb
       - name: Build .deb and .rpm
         if: runner.os == 'Linux'

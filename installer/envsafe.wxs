@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- WiX v5 per-machine installer: installs envsafe.exe and adds its folder to the system PATH. -->
+<!-- WiX v5 per-machine installer: installs envsafe.exe and registers it through
+     the OpenShellOrg canonical Machine shim directory (%ProgramData%\osh\bin)
+     instead of appending [INSTALLFOLDER] to Machine PATH (SH-1..SH-12). -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="envsafe"
            Manufacturer="Dev-Centr"
@@ -13,14 +15,35 @@
       <Directory Id="INSTALLFOLDER" Name="envsafe">
         <Component Id="EnvsafeExe">
           <File Id="EnvsafeExeFile" Source="$(ExePath)" KeyPath="yes" />
-          <Environment Id="EnvsafePath" Name="PATH" Value="[INSTALLFOLDER]"
-                       Action="set" Part="last" System="yes" Permanent="no" />
+        </Component>
+        <Component Id="EnvsafeOshShim">
+          <File Id="OshShimStubFile" Source="$(OshShimPath)" Name="osh-shim.exe" KeyPath="yes" />
+          <File Id="OshShimScriptFile" Source="installer/register-osh-shim.ps1" Name="register-osh-shim.ps1" />
         </Component>
       </Directory>
     </StandardDirectory>
 
+    <CustomAction Id="RegisterEnvsafeShim"
+                  Directory="INSTALLFOLDER"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore"
+                  ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER]register-osh-shim.ps1&quot; -Action Register -Command &quot;envsafe&quot; -TargetExe &quot;[INSTALLFOLDER]envsafe.exe&quot; -StubExe &quot;[INSTALLFOLDER]osh-shim.exe&quot; -Owner &quot;envsafe&quot; -Package &quot;DevCentr.envsafe&quot; -PackageVersion &quot;$(Version)&quot; -Scope Machine" />
+    <CustomAction Id="UnregisterEnvsafeShim"
+                  Directory="INSTALLFOLDER"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore"
+                  ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER]register-osh-shim.ps1&quot; -Action Unregister -Command &quot;envsafe&quot; -Owner &quot;envsafe&quot; -Scope Machine" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RegisterEnvsafeShim" After="InstallFiles" Condition="NOT REMOVE" />
+      <Custom Action="UnregisterEnvsafeShim" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+
     <Feature Id="Main" Title="envsafe">
       <ComponentRef Id="EnvsafeExe" />
+      <ComponentRef Id="EnvsafeOshShim" />
     </Feature>
   </Package>
 </Wix>
