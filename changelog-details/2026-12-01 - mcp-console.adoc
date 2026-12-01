@@ -3,5 +3,5 @@
 == MCP server leaves the terminal alone
 
 * *Terminal:* `envsafe mcp` reads newline-delimited JSON-RPC from stdin. When stdin is a console, no client is attached, so the process writes one error line and exits. It no longer sits in a blank terminal until something closes the window.
-* *Windows console:* when stdin is a pipe, the server calls `FreeConsole` so a host that allocated a spare console (Windows Terminal, or a hidden `conhost`) does not keep that console for the life of the process. The client's pipes stay attached.
+* *Windows console:* the executable is linked as a windowed program. Windows allocates a console for a console-subsystem program before any of its code runs, which is the blank terminal a host was leaving on screen. A piped client never receives a console. Ordinary commands started from a terminal reattach to that parent console. If a host forces a console anyway, the server calls `FreeConsole` and keeps the client's pipes.
 * *One process per client:* the server does not elect a single machine-wide instance. Each MCP client owns the stdin of the process it started. A global client config starts one server in every workspace that host boots.

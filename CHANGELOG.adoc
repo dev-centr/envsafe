@@ -6,7 +6,7 @@
 
 === MCP server leaves the terminal alone
 * `envsafe mcp` exits when stdin is a terminal, instead of waiting in a blank window.
-* On Windows, a piped server detaches from any spare console the host allocated.
+* On Windows the executable is windowed, so a piped server never opens a console. A terminal session reattaches to the parent console for ordinary commands. A host that forces a console anyway is detached.
 * One process per client remains the model: each client has its own stdin, so a host that boots every workspace starts one server per workspace.
 * Details: link:changelog-details/2026-12-01%20-%20mcp-console.adoc[2026-12-01 - MCP server leaves the terminal alone]
 

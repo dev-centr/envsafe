@@ -120,7 +120,7 @@ envsafe unset OLD_KEY --with-comment
 
 There is no inline `value` argument: tool arguments pass through the model's context, so values must come from the server's environment or a file. Responses never contain values; `dry_run` returns the redacted diff. Relative `file` paths resolve against the server's working directory, so prefer absolute paths.
 
-Each client starts its own process and talks to it on that process's stdin. A global config entry starts one server in every workspace the host boots. On Windows, a piped server detaches from the console so it does not keep a blank terminal open. Launching `envsafe mcp` in a terminal, with no client on stdin, exits instead of waiting.
+Each client starts its own process and talks to it on that process's stdin. A global config entry starts one server in every workspace the host boots. On Windows the program is a windowed executable, so a piped server does not open a console. Launching `envsafe mcp` in a terminal, with no client on stdin, exits instead of waiting.
 
 **Cursor** (`~/.cursor/mcp.json` or the project's `.cursor/mcp.json`):
 

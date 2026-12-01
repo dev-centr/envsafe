@@ -10,6 +10,14 @@ stringImportPaths "views"
 configuration "application" {
 	targetType "executable"
 	mainSourceFile "source/app.d"
+	platform "windows" {
+		// A console-subsystem exe gets a console from the OS when the parent
+		// has none (Cursor, Windows Terminal). That window appears before main.
+		// Windowed subsystem skips it. app.d reattaches a parent console for
+		// ordinary terminal use. mainCRTStartup keeps the C runtime entry.
+		lflags "/SUBSYSTEM:WINDOWS"
+		lflags "/ENTRY:mainCRTStartup"
+	}
 }
 
 configuration "library" {

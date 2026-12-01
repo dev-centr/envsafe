@@ -207,9 +207,10 @@ private void detachSpareConsole()
 }
 
 /// Serve MCP over stdio until EOF.
-/// On Windows a real console means nobody attached a client, so the process
-/// exits instead of sitting in a blank terminal. A piped client keeps its
-/// pipes and drops any spare console the host allocated.
+/// On Windows the executable is windowed, so a piped client never gets a
+/// console. A real console means nobody attached a client, so the process
+/// exits instead of waiting. If a host forced a console anyway, drop it.
+/// The client's pipes stay attached.
 int serve(string delegate(string) getEnv)
 {
     import std.stdio : stdin, stdout, stderr;
