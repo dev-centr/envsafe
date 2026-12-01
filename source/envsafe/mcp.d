@@ -191,10 +191,38 @@ string handleMessage(string line, string delegate(string) getEnv)
     }
 }
 
+version (Windows)
+private bool stdinIsConsole()
+{
+    import core.sys.windows.winbase : GetFileType, GetStdHandle, STD_INPUT_HANDLE;
+    import core.sys.windows.winbase : FILE_TYPE_CHAR;
+    return GetFileType(GetStdHandle(STD_INPUT_HANDLE)) == FILE_TYPE_CHAR;
+}
+
+version (Windows)
+private void detachSpareConsole()
+{
+    import core.sys.windows.wincon : FreeConsole;
+    FreeConsole();
+}
+
 /// Serve MCP over stdio until EOF.
+/// On Windows a real console means nobody attached a client, so the process
+/// exits instead of sitting in a blank terminal. A piped client keeps its
+/// pipes and drops any spare console the host allocated.
 int serve(string delegate(string) getEnv)
 {
-    import std.stdio : stdin, stdout;
+    import std.stdio : stdin, stdout, stderr;
+    version (Windows)
+    {
+        if (stdinIsConsole())
+        {
+            stderr.write("error: mcp reads JSON-RPC from a pipe; a terminal has no client\n");
+            stderr.flush();
+            return 2;
+        }
+        detachSpareConsole();
+    }
     foreach (line; stdin.byLineCopy)
     {
         auto l = line.strip;
