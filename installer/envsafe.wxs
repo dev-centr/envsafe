@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- WiX v5 per-machine installer: installs envsafe.exe and registers it through
-     the OpenShellOrg canonical Machine shim directory (%ProgramData%\osh\bin)
+     the FreeCLI canonical Machine shim directory (%ProgramData%\osh\bin)
      instead of appending [INSTALLFOLDER] to Machine PATH (SH-1..SH-12). -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="envsafe"
