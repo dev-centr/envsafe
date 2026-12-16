@@ -107,7 +107,9 @@ envsafe unset OLD_KEY --with-comment
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## MCP server
+## MCP server (secret-isolation boundary)
+
+Because `envsafe mcp` omits any inline secret `value` slot in its tool schema (only accepting `from_env` or `from_file`), it remains an explicit security boundary even when agents have shell access. When running piped commands locally via `skills/envsafe/SKILL.md`, the one-shot CLI (`--stdin` / `--from-env` / `--json`) works with zero idle server overhead.
 
 `envsafe mcp` speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio, so agents can call it as tools:
 

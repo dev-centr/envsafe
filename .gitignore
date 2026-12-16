@@ -25,3 +25,4 @@
 !packaging/**/*.json
 !flake.nix
 !docs/**/*.adoc
+!skills/**
