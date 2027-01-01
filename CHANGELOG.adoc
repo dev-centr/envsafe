@@ -2,6 +2,13 @@
 :toc:
 :toclevels: 3
 
+== 2027-01-01
+
+=== File-manager launch notice
+
+* Starting `envsafe` from a file manager shows a notice window with the command output.
+* `envsafe mcp` keeps its stdin and stdout pipes and does not open that window.
+
 == 2026-12-01
 
 === MCP server leaves the terminal alone

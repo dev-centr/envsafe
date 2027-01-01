@@ -7,6 +7,10 @@ homepage "https://github.com/dev-centr/envsafe"
 targetPath "bin"
 stringImportPaths "views"
 
+dependency "dui" repository="git+https://github.com/dlang-supplemental/dui.git" version="85d22e355e6cb573d0178d89941fbc1efe15c79e"
+dependency "tgc" version="~>0.2.0"
+versions "Tgc_default"
+
 configuration "application" {
 	targetType "executable"
 	mainSourceFile "source/app.d"

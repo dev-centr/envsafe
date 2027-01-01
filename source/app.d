@@ -3,6 +3,9 @@ module app;
 import envsafe.cli;
 import std.stdio : stdin, stdout, stderr;
 import std.process : environment;
+import dui.cli_launch : CliLaunchSpec;
+import dui.window.cli_launch_window : runCliWithLaunchWindow;
+import tgc.gcobj;
 
 // A piped parent (an MCP client) already handed us pipes. Leave them alone.
 // A terminal did not, and a windowed exe is not attached to that console yet,
@@ -45,6 +48,16 @@ shared static this()
 }
 
 int main(string[] args)
+{
+    // `mcp` talks JSON-RPC on stdin/stdout. Do not capture those streams.
+    if (args.length >= 2 && args[1] == "mcp")
+        return runEnvsafeCli(args);
+    CliLaunchSpec spec;
+    spec.toolName = "Envsafe";
+    return runCliWithLaunchWindow(spec, () => runEnvsafeCli(args));
+}
+
+int runEnvsafeCli(string[] args)
 {
     Io io;
     io.readStdin = () {
